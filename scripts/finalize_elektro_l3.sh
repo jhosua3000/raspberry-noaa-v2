@@ -113,7 +113,7 @@ for IMAGE_FILE in "${IMAGE_FILES[@]}"; do
     fi
 
     # Añadir la cabecera antes de crear la miniatura.
-    if ! bash "${IMAGE_PROC_DIR}/elektro_annotate.sh" "$IMAGE_FILE" "$EPOCH_START"; then
+    if ! bash "${IMAGE_PROC_DIR}/elektro_annotate.sh" "$IMAGE_FILE" "$EPOCH_START" "$GAIN"; then
         echo "[ERROR] Falló la anotación ELEKTRO-L3: $IMAGE_FILE" >&2
         exit 1
     fi
@@ -173,9 +173,10 @@ if [[ "$MODE" == "--register" ]]; then
         $stmt = $db->prepare(
             "INSERT INTO decoded_passes
              (pass_start, file_path, daylight_pass, sat_type, img_count, gain, capture_time)
-             VALUES (NULL, :file_path, 0, 2, :img_count, :gain, :capture_time)"
+             VALUES (:pass_start, :file_path, 0, 2, :img_count, :gain, :capture_time)"
         );
 
+        $stmt->bindValue(":pass_start", (int)$argv[5], SQLITE3_INTEGER);
         $stmt->bindValue(":file_path", $argv[2], SQLITE3_TEXT);
         $stmt->bindValue(":img_count", (int)$argv[3], SQLITE3_INTEGER);
 

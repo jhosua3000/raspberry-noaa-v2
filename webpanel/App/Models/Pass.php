@@ -22,7 +22,13 @@ class Pass extends \Lib\Model {
                                     FROM predict_passes
                                     LEFT JOIN decoded_passes
                                       ON predict_passes.pass_start = decoded_passes.pass_start
-                                     AND predict_passes.event_type = 'ORBITAL'
+                                     AND (
+                                         predict_passes.event_type = 'ORBITAL'
+                                         OR (
+                                           predict_passes.event_type = 'GEO'
+                                           AND decoded_passes.sat_type = 2
+                                         )
+                                       )
                                     WHERE (predict_passes.pass_start > $today)
                                       AND predict_passes.event_type IN ('ORBITAL', 'GEO')
                                     ORDER BY predict_passes.pass_start ASC;");

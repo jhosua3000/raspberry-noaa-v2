@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 IMAGE_FILE="${1:?Falta la ruta de la imagen}"
 FALLBACK_EPOCH="${2:-}"
+GAIN="${3:-NULL}"
 
 NOAA_HOME="${NOAA_HOME:-$HOME/raspberry-noaa-v2}"
 LOGO="$NOAA_HOME/config/annotation/11.png"
@@ -77,15 +78,17 @@ HEADER_PNG="$WORK_DIR/header.png"
 OUTPUT_TMP="$WORK_DIR/output.png"
 LOGO_URI="file://$LOGO"
 
-python3 - "$HEADER_HTML" "$WIDTH" "$HEADER_HEIGHT" "$LOGO_URI" "$STATION" "$ANTENNA" "$PRODUCT" "$IMAGE_TIME" <<'PYHTML'
+python3 - "$HEADER_HTML" "$WIDTH" "$HEADER_HEIGHT" "$LOGO_URI" "$STATION" "$ANTENNA" "$PRODUCT" "$IMAGE_TIME" "$GAIN" <<'PYHTML'
 import html
 import sys
 
-path, width, height, logo, station, antenna, product, image_time = sys.argv[1:]
+path, width, height, logo, station, antenna, product, image_time, gain = sys.argv[1:]
 logo, station, antenna, product, image_time = [
     html.escape(v, quote=True)
     for v in (logo, station, antenna, product, image_time)
 ]
+gain = "N/D" if gain.strip().upper() in ("", "NULL") else f"{gain} dB"
+gain = html.escape(gain, quote=True)
 
 document = f"""<!doctype html>
 <html><head><meta charset="utf-8"><style>
@@ -139,7 +142,7 @@ body {{ font-family:Arial,Helvetica,sans-serif; color:#fff; }}
     <td><span class="label">Satélite:</span><span class="value">ELEKTRO-L3</span></td>
    </tr><tr>
     <td><span class="label">Fecha/hora:</span><span class="value">{image_time}</span></td>
-    <td><span class="label">Ganancia:</span><span class="value">N/D</span></td>
+    <td><span class="label">Ganancia:</span><span class="value">{gain}</span></td>
     <td><span class="label">Imagen recibida:</span><span class="value">{product}</span></td>
    </tr>
   </table>
@@ -150,7 +153,7 @@ with open(path, "w", encoding="utf-8") as f:
     f.write(document)
 PYHTML
 
-"$WKHTMLTOIMG" --quiet --enable-local-file-access --format png \
+QT_QPA_PLATFORM=offscreen "$WKHTMLTOIMG" --quiet --enable-local-file-access --format png \
   --width "$WIDTH" --height "$HEADER_HEIGHT" "$HEADER_HTML" "$HEADER_PNG"
 
 "$CONVERT" "$HEADER_PNG" "$IMAGE_FILE" -append \

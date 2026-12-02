@@ -225,7 +225,7 @@ if [ "${ENABLE_EMAIL_SCHEDULE_PUSH}" == "true" ]; then
     # assume user has enabled TLS
     web_addr="https://localhost:${WEBPANEL_TLS_PORT}"
   fi
-  $WKHTMLTOIMG --format jpg --quality 100 $web_addr "${pass_image}" >> $NOAA_LOG 2>&1
+  QT_QPA_PLATFORM=offscreen $WKHTMLTOIMG --format jpg --quality 100 $web_addr "${pass_image}" >> $NOAA_LOG 2>&1
 
   # crop the header (and optionally, satvis iframe, if enabled) out of pass list
   log "Removing header from pass list image" "INFO"
